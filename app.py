@@ -22,21 +22,26 @@ def main():
 
     # 4. 윤곽선 검출
     contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-
+    
+    
     # 5. 윤곽선 그리기
     result = original.copy()
+    for contour in contours:
+        epsilon = 0.02 * cv2.arcLength(contour, True)
+        approx = cv2.approxPolyDP(contour, epsilon, True)
+        vertices = len(approx)
+        if vertices == 4 or vertices == 3:
+            cv2.drawContours(result, contours, -1, (0, 255, 0), 3)
+            # for point in approx:    
+            #     x = point[0][0]
+            #     y = point[0][1]
+            #     cv2.circle(result, (x, y), 5, (255, 0, 255), -1) # -1 도형 내부 색칠
 
-    for cnt in contours:
-        area = cv2.contourArea(cnt)
-        if area < 3000:
-            continue
-        
-        cv2.drawContours(result, [cnt], -1, (0, 255, 0), 1)
-
+    
 
     # 6. 결과 출력
     cv2.imshow("Result", result)
-    cv2.imshow("Binary", binary)
+    # cv2.imshow("Binary", binary)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
 
