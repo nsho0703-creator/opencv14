@@ -10,6 +10,8 @@ def handle_HSV(event, x, y, flags, userdata):
         print(f"H : {h}, S : {s}, V : {v}")
     
 
+
+
 def main():
     original = cv2.imread(file_name)
     if original is None:
@@ -32,7 +34,7 @@ def main():
     # 영역 추출
     result_sum = cv2.bitwise_and(original, original, mask=mask_sum)
 
-    cv2.setMouseCallback("Result2")
+    cv2.setMouseCallback("Result2",handle_HSV,original)
 
     cv2.imshow("Mask2", mask_sum)
     cv2.imshow("Origina", original)

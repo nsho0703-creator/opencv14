@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import sys
 
-file_name = "img/tomato.png"
+file_name = "img/shape.png"
 
 
 def main():
