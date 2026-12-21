@@ -4,12 +4,12 @@ import numpy as np
 
 # file_name = "img/bonobono.png"
 file_name = "img/tomato.png"
+
+
 def handle_HSV(event, x, y, flags, userdata):
     if event == cv2.EVENT_LBUTTONDOWN:
-        h,s,v = userdata[y][x]
+        h, s, v = userdata[y][x]
         print(f"H : {h}, S : {s}, V : {v}")
-    
-
 
 
 def main():
@@ -34,11 +34,11 @@ def main():
     # 영역 추출
     result_sum = cv2.bitwise_and(original, original, mask=mask_sum)
 
-    cv2.setMouseCallback("Result2",handle_HSV,original)
 
     cv2.imshow("Mask2", mask_sum)
     cv2.imshow("Origina", original)
     cv2.imshow("Result2", result_sum)
+    cv2.setMouseCallback("Result2", handle_HSV, original)
 
     cv2.waitKey(0)
     cv2.destroyAllWindows()

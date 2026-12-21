@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import sys
 
-file_name = "img/shape.png"
+file_name = "img/tomato.png"
 
 
 def main():
@@ -12,58 +12,71 @@ def main():
         # print("이미지 불러오기 실패")
         return
 
-    # 1. hsv 변환
+    # # 1. hsv 변환
     hsv = cv2.cvtColor(original, cv2.COLOR_BGR2HSV)
     # cv2.imshow("hsv변환", hsv)
 
-    # # 2. red 범위 설정
-    # lower_p = np.array([0, 100, 100])
-    # upper_p = np.array([13, 255, 255])
+    # 2. 노이즈 제거(Blur)
+    blur = cv2.GaussianBlur(hsv, (5, 5), 0)
 
-    # lower_m = np.array([170, 100, 100])
-    # upper_m = np.array([180, 255, 255])
+    # 3. red 범위 설정
+    lower_p = np.array([0, 100, 100])
+    upper_p = np.array([13, 255, 255])
 
-    # # 3. 마스크 생성
-    # mask_m = cv2.inRange(hsv, lower_m, upper_m)
-    # mask_p = cv2.inRange(hsv, lower_p, upper_p)
-    # mask_sum = mask_m | mask_p
+    lower_m = np.array([170, 100, 100])
+    upper_m = np.array([180, 255, 255])
+
+    # 4. 마스크 생성
+    mask_m = cv2.inRange(blur, lower_m, upper_m)
+    mask_p = cv2.inRange(blur, lower_p, upper_p)
+    mask_sum = mask_m | mask_p
     # cv2.imshow("mask for red color detect", mask_sum)
 
-    # 4. 영역 추출
-    result_sum = cv2.bitwise_and(original, original, mask=mask_sum)
-    # cv2.imshow("red color spaces detect result", result_sum)
-
-    # ====================================================== 윤곽선 생성
-     # 이진화
-    _, binary = cv2.threshold(original, 70, 255, cv2.THRESH_OTSU)
-    
-    # 5. 그레이 스케일 변환
-    gray = cv2.cvtColor(result_sum, cv2.COLOR_BGR2GRAY)
-    # cv2.imshow("convert gray scale", gray)
-
-
-    # 블러링
-    gaussian_blur = cv2.GaussianBlur(original, (5, 5), 0)    
-
-    # 6. 윤곽선 검출
+    # 5. 윤곽선 검출
     contours, contours_mat = cv2.findContours(
-        gray, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+        mask_sum, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
     )
-    # contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-    # 7. 윤곽선 그리기
     result = original.copy()
-    cv2.drawContours(result, contours, -1, (0, 255, 0), 3)
-    for contour in contours:
-        epsilon = 0.02 * cv2.arcLength(contour, True)
-        approx = cv2.approxPolyDP(contour, epsilon, True)
-        vertices = len(approx)
-        for point in approx:
-            x = point[0][0]
-            y = point[0][1]
-            cv2.circle(result, (x, y), 5, (255, 0, 255), -1)
+    for contour in contours:  # 원 검출
+
+        area = cv2.contourArea(contour)  # 도형의 면적 구하는 함수
+        if area < 10000:
+            # print(area)
+            continue
+
+        perimeter = cv2.arcLength(contour, True)  # 도형의 둘레 길이 구하는 함수
+        if perimeter == 0:
+            continue
+
+        circularity = (
+            4 * np.pi * area / (perimeter**2)
+        )  # 같은 둘레의 도형 중, 원넓이가  가장 넓음. 원에 가까울수록 1에 가까움.
+
+        if circularity <= 0.8: # 원에 가까운 도형만 검출하기 위해, 원의 원형도를 0.8로 설정
+            continue
+
+        M = cv2.moments(contour)  # 윤곽선을 통해 중심좌표를 출력하는 함수
+        if M["m00"] != 0:
+            # M["m00"]는 면적을 의미하며, 중심 좌표를 계산할 때 분모로 사용됩니다. M["m10"]과 M["m01"]은 각각 x와 y 방향의 모멘트를 나타내며, 이를 M["m00"]으로 나누어 중심 좌표를 구합니다.
+            cv2.circle(result, (cx, cy), 1, (0, 0, 255), -1)
+            cx = int(M["m10"] / M["m00"])
+            cy = int(M["m01"] / M["m00"])
+            coord_text = f"({cx}, {cy})"
+            cv2.putText(
+                result,  # img
+                coord_text,  # text
+                (cx + 10, cy - 10),  # org
+                cv2.FONT_HERSHEY_SIMPLEX,  # fontface
+                1,  # fontScale
+                (255, 255, 255),  # color
+                2,  # thickness
+            )
+
+        cv2.drawContours(result, [contour], -1, (0, 255, 0), 3)
 
     # 8. 결과 출력
+    result = cv2.resize(result, None, fx=0.5, fy=0.5)
     cv2.imshow("Result", result)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
