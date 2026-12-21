@@ -1,57 +1,66 @@
-import sys
 import cv2
-import numpy as np
+import sys
 
-file_name = "img/shape2.png"
+camera = "video/shapes_movement.mp4"
 
-def getHSV(event, x, y, flags, userdata) :
-    if event == cv2.EVENT_LBUTTONDOWN :
-        h, s, v = userdata[y][x]
-        print(f"h : {h}, s : {s}, v : {v}")
 
-def main() :
-    original = cv2.imread(file_name)
-    if original is None :
-        print("이미지 불러오기 실패")
-        return
-    
-    # 1. 그레이 스케일 변환
-    gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
+def main():
+    cap = cv2.VideoCapture(camera)
 
-    # 2. 노이즈 제거(Blur)
-    blur = cv2.GaussianBlur(gray, (5, 5), 0)
-    
-    # 3. 이진화
-    _, binary = cv2.threshold(blur, 240, 255, cv2.THRESH_BINARY_INV)
-    
-    # 4. 윤곽선 검출
-    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    
-    # 5. 윤곽선 그리기
-    result = original.copy()
-    
-    for contour in contours : # 원 검출
-        
-        area = cv2.contourArea(contour) # 도형의 면적 구하는 함수
-        perimeter = cv2.arcLength(contour, True) # 도형의 둘레 길이 구하는 함수
-        circularity = 4 * np.pi * area / (perimeter ** 2) # 같은 둘레의 도형 중, 원넓이가  가장 넓음. 원에 가까울수록 1에 가까움.
-        
-        if circularity <= 0.8 :
-            continue    
-        
-        cv2.drawContours(result, [contour], -1, (0, 255, 0), 3)
-        
-    # 6. 결과 출력
-    cv2.imshow("Result", result)
-    cv2.setMouseCallback("Result", getHSV, original)
-    cv2.waitKey(0)
+    if not cap.isOpened():
+        print("동영상을 열 수 없습니다.")
+        exit()
+
+    # 직전 프레임의 객체 중심 좌표 리스트
+    prev_centers = []
+
+    while True:
+        # 프레임 한 장 읽어오기
+        ret, frame = cap.read()
+
+        if not ret:
+            break
+
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        _, binary = cv2.threshold(gray, 240, 255, cv2.THRESH_BINARY_INV)
+        contours, _ = cv2.findContours(
+            binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+        )
+
+        current_object = []
+        for contour in contours:
+            x, y, w, h = cv2.boundingRect(contour)
+            cx = x + w // 2
+            cy = y + h // 2
+            current_object.append((x, y, w, h, cx, cy))
+
+            for x, y, w, h, cx, cy in current_object:
+                is_right_moving = False
+                for pcx, pcy in prev_centers:
+                    distance = abs(cx - pcx) + abs(cy - pcy)
+                    if distance < 80:
+                        if cx > pcx:
+                            is_right_moving = True
+                        break
+                    
+                if is_right_moving:
+                    cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 0,255), 2)
+            
+            prev_centers = [(cx, cy) for _, _, _, _, cx, cy in current_object]
+
+        cv2.imshow("Moving Objects", frame)
+        if cv2.waitKey(1) == 27:
+            break   
+
+    cap.release()
     cv2.destroyAllWindows()
 
-if __name__ == "__main__" :
-    if len(sys.argv) > 1 :
-        # powershell에서 실행 시, 첫 번째 인자로 이미지 파일 경로를 전달
-        #ex) python app.py img/shape2.png
-        
-        file_name = sys.argv[1]
-        
-    main()
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        try:
+            video = int(sys.argv[1])
+        except ValueError:
+            print("동영상 파일을 불러옵니다.")
+            video = sys.argv[1]
+        main()
