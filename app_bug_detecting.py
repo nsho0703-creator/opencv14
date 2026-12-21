@@ -18,6 +18,8 @@ def main():
 
     # 2. 노이즈 제거(Blur)
     blur = cv2.GaussianBlur(hsv, (5, 5), 0)
+    blur_resize = cv2.resize(blur, None, fx=0.5, fy=0.5)
+    cv2.imshow("blur", blur_resize)
 
     # 3. red 범위 설정
     lower_p = np.array([0, 100, 100])
@@ -53,15 +55,17 @@ def main():
             4 * np.pi * area / (perimeter**2)
         )  # 같은 둘레의 도형 중, 원넓이가  가장 넓음. 원에 가까울수록 1에 가까움.
 
-        if circularity <= 0.8: # 원에 가까운 도형만 검출하기 위해, 원의 원형도를 0.8로 설정
+        if (
+            circularity <= 0.8
+        ):  # 원에 가까운 도형만 검출하기 위해, 원의 원형도를 0.8로 설정
             continue
 
         M = cv2.moments(contour)  # 윤곽선을 통해 중심좌표를 출력하는 함수
         if M["m00"] != 0:
             # M["m00"]는 면적을 의미하며, 중심 좌표를 계산할 때 분모로 사용됩니다. M["m10"]과 M["m01"]은 각각 x와 y 방향의 모멘트를 나타내며, 이를 M["m00"]으로 나누어 중심 좌표를 구합니다.
-            cv2.circle(result, (cx, cy), 1, (0, 0, 255), -1)
             cx = int(M["m10"] / M["m00"])
             cy = int(M["m01"] / M["m00"])
+            cv2.circle(result, (cx, cy), 1, (0, 0, 255), -1)
             coord_text = f"({cx}, {cy})"
             cv2.putText(
                 result,  # img
