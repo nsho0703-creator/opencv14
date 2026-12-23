@@ -1,30 +1,36 @@
-import matplotlib.pyplot as plt
-from sklearn.linear_model import LinearRegression
-import numpy as np
+import cv2
 
-father_height = [165, 168, 170, 172, 175, 178, 180]
-child_height = [170, 172, 174, 150, 178, 181, 207]
+fac_cascade = cv2.CascadeClassifier(
+    cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+)
 
-X = np.array(father_height).reshape(-1, 1)  # 1행짜리 2차원 배열로 변환
-Y = np.array(child_height)
+cap = cv2.VideoCapture(0)
 
-model = LinearRegression()
-model.fit(X, Y)
+if not cap.isOpened():
+    print("웹 캠 오픈 실패")
+    exit()
 
-pred=model.predict([[174]])
-print("아빠 키 174, 자녀키 예측 : ", pred)
+while True:
+    ret, frame = cap.read()
 
-X_line = np.linspace(min(father_height), max(father_height), 100).reshape(-1, 1)
-Y_line = model.predict(X_line)
+    if not ret:
+        break
 
-plt.scatter(father_height,child_height,label = "Data")
-plt.plot(X_line,Y_line,label="Linear Regression")
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-plt.xlabel("Father Height (cm)")  
-plt.ylabel("Child Height (cm)")  
-plt.title("Simple Linear Regression")
-plt.legend()
+    faces = fac_cascade.detectMultiScale(
+        gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30)
+    )
 
-plt.show()
+    for x, y, w, h in faces:
+        cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)
+        
+
+    cv2.imshow("Face Detection", frame)
+
+    if cv2.waitKey(1) == 27:
+        break
 
 
+cap.release()
+cv2.destroyAllWindows()
