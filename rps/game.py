@@ -1,4 +1,4 @@
-print(__name__)
+# print(__name__)
 import argparse
 import random
 import cv2
@@ -16,8 +16,21 @@ def judge(player, computer):
         return 'Win'
     return 'Lose'
 
+def gameMenu():
+    print("#########################################")
+    print("############### GAME MENU ###############")
+    print("#########################################\n")
+    print("* 가위, 바위, 보 사진 찍기-------------- 1")
+    print("* train/test set 분류------------------- 2")
+    print("* 모델 학습----------------------------- 3")
+    print("* 가위, 바위, 보 게임 시작-------------- 4")
+    print("* 전이 학습----------------------------- 5")
+    print("* 모델 평가----------------------------- 6")
+    print("* 전이 학습 모델로 평가 or 게임---------- 7")
+    print("* 프로그램 종료------------------------- 0\n")
+    return input("모드 : ")
 
-def main():
+def run():
     parser = argparse.ArgumentParser()
     parser.add_argument('--camera', type=int, default=0)
     parser.add_argument('--threshold', type=float, default=0.7)
@@ -73,4 +86,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run()

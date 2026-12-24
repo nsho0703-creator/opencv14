@@ -1,4 +1,4 @@
-print(__name__)
+# print(__name__)
 from pathlib import Path
 import torch
 from torchvision import datasets, transforms

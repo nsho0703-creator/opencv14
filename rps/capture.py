@@ -1,4 +1,4 @@
-print(__name__)
+# print(__name__)
 import cv2
 import time
 from pathlib import Path
@@ -15,7 +15,7 @@ CLASSES = {
     ord('3'): "scissors"
 }
 
-def main ():
+def run ():
     # 저장 디렉터리 생성
     for label in CLASSES.values():
         (DATASET_PATH / label).mkdir(parents=True, exist_ok=True)
@@ -129,4 +129,4 @@ def main ():
     cv2.destroyAllWindows()
 
 if __name__ == '__main__':
-    main()
+    run()

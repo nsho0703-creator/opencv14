@@ -1,4 +1,4 @@
-print(__name__)
+# print(__name__)
 import argparse
 import random
 import torch
@@ -27,7 +27,7 @@ def run_epoch(model, loader, criterion, optimizer=None):
     return total_loss / total, correct / total
 
 
-def main():
+def run():
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=20)
     parser.add_argument('--batch-size', type=int, default=32)
@@ -64,4 +64,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run()

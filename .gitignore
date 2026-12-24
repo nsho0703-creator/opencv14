@@ -1,6 +1,7 @@
 # Created by https://www.toptal.com/developers/gitignore/api/opencv,python,visualstudiocode,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=opencv,python,visualstudiocode,windows
 
+**/dataset/
 ### OpenCV ###
 #OpenCV for Mac and Linux
 #build and release folders

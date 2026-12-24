@@ -1,4 +1,4 @@
-print(__name__)
+# print(__name__)
 from pathlib import Path
 import random
 import shutil
@@ -12,7 +12,7 @@ TRAIN_RATIO = 0.8
 
 random.seed(42)
 
-def main():
+def run()   :
     
     for label in CLASSES:
 
@@ -52,4 +52,4 @@ def main():
         
         
 if __name__ == '__main__':
-    main()
+    run()   
