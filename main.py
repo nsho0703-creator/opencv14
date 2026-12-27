@@ -58,8 +58,11 @@ def main():
                 print("6. 모델평가")
                 evaluate.run()
             case "7":
-                print("7. 전이 학습 모델로 평가 or 게임")
-                model_transfer.run()
+                print("7. 전이 학습 모델로 평가")
+                model_transfer.run("evaluate")
+            case "8":
+                print("8. 전이 학습 모델로 게임")
+                model_transfer.run("game")
                 
             case "0":
                 print("#########################################")
@@ -67,7 +70,7 @@ def main():
                 print("#########################################\n")
                 break
             case _:
-                print("1 ~ 4의 숫자를 입력해 주세요!")
+                print("1 ~ 7의 숫자를 입력해 주세요!")
                 continue
         print("\n\n")
 ###########################################################################
