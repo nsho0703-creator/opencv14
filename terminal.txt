@@ -1,0 +1,1 @@
+.venv\Script\activate ----- 가상공간 활성화
